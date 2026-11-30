@@ -1,0 +1,197 @@
+@page {
+  size: letter;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #111111;
+  background: #f3f4f6;
+  margin: 0;
+  padding: 24px 0 60px;
+  font-size: 11pt;
+  line-height: 1.6;
+}
+
+.toolbar {
+  max-width: 816px;
+  margin: 0 auto 16px;
+  background: #18181b;
+  color: #f4f4f5;
+  padding: 10px 16px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.toolbar button {
+  background: #2563eb;
+  color: #ffffff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.page {
+  max-width: 816px;
+  margin: 0 auto;
+  background: #ffffff;
+  padding: 64px 74px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+.inst-header {
+  text-align: center;
+  font-size: 17pt;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0 0 18px;
+}
+
+.student-meta {
+  text-align: center;
+  font-size: 10.5pt;
+  margin-bottom: 26px;
+}
+
+h1.doc-title {
+  font-size: 16pt;
+  font-weight: 700;
+  margin: 0 0 18px;
+}
+
+h2 {
+  font-size: 13pt;
+  font-weight: 700;
+  margin: 22px 0 10px;
+}
+
+h3 {
+  font-size: 11.5pt;
+  font-weight: 700;
+  margin: 16px 0 8px;
+}
+
+p {
+  margin: 0 0 12px;
+  text-align: justify;
+}
+
+ul {
+  margin: 8px 0 14px;
+  padding-left: 34px;
+}
+
+li {
+  margin-bottom: 8px;
+  text-align: justify;
+}
+
+table.tecnm-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 10.5pt;
+}
+
+table.tecnm-table th,
+table.tecnm-table td {
+  border: 1px solid #222222;
+  padding: 11px 12px;
+  vertical-align: top;
+  text-align: left;
+}
+
+table.tecnm-table thead th {
+  background-color: #c6dfb7;
+  font-weight: 700;
+}
+
+table.tecnm-table tbody td {
+  background-color: #f7cbac;
+}
+
+table.tecnm-table tbody td:first-child {
+  font-weight: 700;
+  width: 28%;
+}
+
+.center-title {
+  text-align: center;
+  font-size: 14pt;
+  font-weight: 700;
+  margin: 10px 0 14px;
+}
+
+.center-subtitle {
+  text-align: center;
+  font-size: 11.5pt;
+  margin: 0 0 18px;
+}
+
+.page-break {
+  border-top: 2px dashed #cbd5e1;
+  margin: 40px 0 32px;
+  padding-top: 12px;
+}
+
+.code-inline {
+  font-family: Consolas, 'Courier New', monospace;
+  font-size: 10pt;
+  background: #f1f5f9;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+table.print-layout {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.print-spacer {
+  height: 0;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+  .toolbar {
+    display: none !important;
+  }
+  .page {
+    max-width: none;
+    margin: 0;
+    padding: 0 2.4cm;
+    box-shadow: none;
+  }
+  .print-spacer {
+    height: 2cm;
+  }
+  table.tecnm-table tr {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h2, h3 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+  .page-break {
+    border-top: none;
+    margin: 0;
+    padding: 0;
+    break-before: page;
+    page-break-before: always;
+  }
+}

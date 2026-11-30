@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unidad 3 — Genetic Algorithms &amp; Segundo Avance</title>
+  <link rel="stylesheet" href="doc_style.css" />
+</head>
+<body>
+  <div class="toolbar">
+    <span>Vista previa imprimible — Unidad 3 (Formato TecNM Campus Monclova)</span>
+    <button onclick="window.print()">Guardar / Imprimir como PDF</button>
+  </div>
+
+  <div class="page">
+    <table class="print-layout">
+      <thead><tr><td><div class="print-spacer"></div></td></tr></thead>
+      <tbody><tr><td>
+    <div class="inst-header">
+      Tecnológico Nacional de México - Instituto<br />
+      Tecnológico Superior de Monclova
+    </div>
+    <div class="student-meta">
+      <strong>Alumno:</strong> Juan Diego Almaguer Tolentino | <strong>Matrícula:</strong> I22050319
+    </div>
+
+    <h1 class="doc-title">Genetic Algorithms</h1>
+
+    <h2>1. Concept of Genetic Algorithms</h2>
+    <p>
+      A <strong>Genetic Algorithm (GA)</strong> is a metaheuristic search and optimization algorithm inspired by the
+      mechanisms of natural selection and biological genetics, originally formalized by John Holland in the 1970s
+      (<u>MIT Press</u>, <u>Wikipedia</u>). Unlike classical deterministic optimization methods that require gradients
+      or exhaustive enumeration, genetic algorithms maintain a population of candidate solutions and evolve them
+      iteratively toward optimal or near-optimal regions of the search space using a quantitative
+      <em>fitness function</em>.
+    </p>
+
+    <h3>Fundamental Terminology and Representation</h3>
+    <ul>
+      <li>
+        <strong>Gene:</strong> Represents an individual decision variable or parameter encoded within a solution
+        (e.g., a binary bit, integer threshold, or real-valued weight).
+      </li>
+      <li>
+        <strong>Chromosome (Individual):</strong> A complete candidate solution structured as a string, array, or
+        vector of genes representing one point in the search space.
+      </li>
+      <li>
+        <strong>Population:</strong> The set of multiple chromosomes evaluated concurrently during each cycle,
+        enabling parallel exploration across diverse candidate solutions.
+      </li>
+      <li>
+        <strong>Fitness Function:</strong> Objective mathematical function that evaluates the quality or performance
+        of each chromosome relative to the problem goal.
+      </li>
+      <li>
+        <strong>Generation:</strong> One full iterative cycle consisting of fitness evaluation, parent selection,
+        recombination (crossover), and mutation.
+      </li>
+    </ul>
+
+    <h2>2. Evolutionary Theory</h2>
+    <p>
+      Genetic Algorithms translate the foundational principles of <strong>Darwinian evolutionary theory</strong> and
+      <strong>Mendelian inheritance</strong> into computational search processes (<u>Stanford CS</u>):
+    </p>
+    <ul>
+      <li>
+        <strong>Natural Selection ("Survival of the Fittest"):</strong> Individuals with higher fitness values have a
+        greater probability of surviving and reproducing, passing beneficial traits to subsequent generations.
+      </li>
+      <li>
+        <strong>Heredity and Recombination:</strong> Offspring inherit partial genetic structures from two parents,
+        allowing favorable building blocks (<em>schemata</em>) discovered independently to combine into superior solutions.
+      </li>
+      <li>
+        <strong>Random Variation (Mutation):</strong> Occasional random modifications introduce novel traits, preventing
+        premature stagnation and preserving adaptability across changing search landscapes.
+      </li>
+    </ul>
+
+    <h2>3. Iterations and Populations</h2>
+    <p>
+      The execution of a Genetic Algorithm follows a cyclical generational workflow until a stopping criterion
+      (maximum generations, target fitness score, or convergence plateau) is satisfied:
+    </p>
+
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Stage</th>
+          <th>Operational Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Initialization</td>
+          <td>Generates an initial population of <em>N</em> chromosomes, typically at random, to sample broad regions of the search space.</td>
+        </tr>
+        <tr>
+          <td>Fitness Evaluation</td>
+          <td>Computes the fitness score <em>f(x)</em> for every individual in the current population based on problem constraints.</td>
+        </tr>
+        <tr>
+          <td>Iterative Loop (Generations)</td>
+          <td>Repeats selection, crossover, mutation, and replacement across generations while tracking the best-performing solution.</td>
+        </tr>
+        <tr>
+          <td>Elitism &amp; Termination</td>
+          <td>Preserves the highest-scoring individuals unchanged across iterations (elitism) and terminates once convergence criteria are met.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Selection and Mutation</h2>
+    <p>
+      Evolutionary operators balance <strong>exploitation</strong> (refining high-fitness solutions) and
+      <strong>exploration</strong> (searching unexplored regions):
+    </p>
+
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Operator / Method</th>
+          <th>Mechanism</th>
+          <th>Main Advantage</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Roulette Wheel Selection</td>
+          <td>Assigns selection probability proportional to each individual's fitness relative to total population fitness.</td>
+          <td>Directly reflects fitness differences across the population.</td>
+        </tr>
+        <tr>
+          <td>Tournament Selection</td>
+          <td>Randomly samples <em>k</em> individuals and selects the fittest among them as a parent.</td>
+          <td>Easy to parallelize and allows adjustable selection pressure.</td>
+        </tr>
+        <tr>
+          <td>Crossover (Recombination)</td>
+          <td>Exchanges gene segments between two parents (single-point, two-point, or uniform crossover).</td>
+          <td>Combines complementary high-performing traits into offspring.</td>
+        </tr>
+        <tr>
+          <td>Mutation</td>
+          <td>Randomly alters gene values with a small probability <em>p<sub>m</sub></em> (bit flip or Gaussian perturbation).</td>
+          <td>Restores lost diversity and helps escape local optima.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>5. Current Developments of Genetic Algorithms</h2>
+    <ul>
+      <li>
+        <strong>Neuroevolution and AutoML:</strong> Applying evolutionary algorithms to optimize deep neural network
+        architectures, hyperparameters, and reinforcement learning policies (e.g., NEAT and Evolutionary NAS) (<u>arXiv</u>).
+      </li>
+      <li>
+        <strong>Multi-Objective Evolutionary Algorithms (MOEAs):</strong> Modern frameworks such as <strong>NSGA-II</strong>
+        and <strong>NSGA-III</strong> simultaneously optimize conflicting objectives by approximating a Pareto-optimal front.
+      </li>
+      <li>
+        <strong>Memetic Algorithms (Hybrid GAs):</strong> Integrate global genetic search with local optimization methods
+        such as hill climbing or gradient descent to accelerate fine-grained convergence.
+      </li>
+      <li>
+        <strong>Quantum-Inspired Genetic Algorithms (QGA):</strong> Leverage quantum-bit probabilistic encodings to
+        enhance exploration efficiency on classical computing architectures.
+      </li>
+    </ul>
+
+    <h2>6. Applications of Genetic Algorithms</h2>
+    <ul>
+      <li>
+        <strong>Scheduling and Logistics:</strong> Vehicle routing optimization (VRP), airline crew scheduling,
+        manufacturing job-shop scheduling, and academic timetabling.
+      </li>
+      <li>
+        <strong>Cybersecurity and Intrusion Detection:</strong> Evolving optimal firewall and IDS detection thresholds,
+        feature selection for anomaly classifiers, and automated rule-set tuning.
+      </li>
+      <li>
+        <strong>Engineering and Hardware Design:</strong> Aerodynamic airfoil optimization, antenna geometry synthesis,
+        structural truss optimization, and VLSI circuit placement.
+      </li>
+      <li>
+        <strong>Finance and Robotics:</strong> Multi-asset portfolio optimization, algorithmic trading calibration,
+        robotic gait generation, and PID controller tuning.
+      </li>
+    </ul>
+
+    <!-- SEGUNDO AVANCE DEL PROYECTO (ESPAÑOL, MISMO FORMATO QUE UNIDAD 2) -->
+    <div class="page-break"></div>
+
+    <div class="center-title">Entrega del segundo avance del proyecto</div>
+    <div class="center-subtitle">Etapa de codificación — Explicación general de cada parte del código (<strong>Cyber-Defense AI</strong>)</div>
+
+    <p>
+      El sistema <strong>Cyber-Defense AI</strong> fue codificado mediante una arquitectura web modular en
+      <strong>HTML5, CSS3 y JavaScript (ES6+)</strong> sin dependencias externas obligatorias, lo cual permite ejecutar
+      la aplicación directamente en cualquier navegador y validar los motores de Inteligencia Artificial mediante
+      pruebas unitarias automatizadas en Node.js.
+    </p>
+
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Módulo / Archivo</th>
+          <th>Función General en el Proyecto</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="code-inline">engine.js</span><br/>(Motor Experto)</td>
+          <td>
+            Implementa la <strong>Base de Conocimientos</strong> (reglas de producción <span class="code-inline">SI ... ENTONCES</span> como R-802, R-104, R-330, R-415, R-520 y R-901), la <strong>Memoria de Trabajo</strong> (<span class="code-inline">extractFacts</span>), el algoritmo de <strong>Encadenamiento Hacia Adelante (Forward Chaining)</strong> en múltiples pasadas, la combinación de <strong>Factores de Certeza MYCIN</strong> y la creación dinámica de reglas personalizadas (<span class="code-inline">createCustomRule</span>).
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">ai_modules.js</span><br/>(IA Híbrida U3 + U4)</td>
+          <td>
+            Integra un <strong>Algoritmo Genético</strong> (<span class="code-inline">runGeneticOptimization</span>) con 24 cromosomas y 25 generaciones (selección por torneo, cruce uniforme, mutación y elitismo) para optimizar los umbrales de detección del SOC, junto con una <strong>Red Neuronal MLP 4-4-1</strong> (<span class="code-inline">predictNeuralAnomaly</span>) con activación ReLU y salida Sigmoide.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">index.html</span><br/>(Estructura UI)</td>
+          <td>
+            Define la estructura de la plataforma SOC: barra superior de métricas y simulador de ataques, menú lateral de 7 vistas operativas, panel superior visual (medidor radial, topología de red y gráfica de tráfico), centro de diagnóstico heurístico y vistas de Base de Reglas e IA Híbrida.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">styles.css</span><br/>(Diseño Visual)</td>
+          <td>
+            Define el sistema visual profesional en tema grafito oscuro de alto contraste, con sistema unificado de botones, tipografía técnica (<em>Inter</em> y <em>JetBrains Mono</em>), retícula responsiva (CSS Grid / Flexbox) y estilos para gráficas SVG.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">app.js</span><br/>(Controlador)</td>
+          <td>
+            Conecta los motores de IA con la interfaz gráfica: administra el estado en tiempo real, renderiza el medidor radial de riesgo, la topología interactiva, las tarjetas de diagnóstico en pipeline de 4 pasos, la carga de archivos de logs (<span class="code-inline">FileReader</span>), los botones de mitigación y la exportación de trazas JSON.
+          </td>
+        </tr>
+        <tr>
+          <td><span class="code-inline">engine.test.mjs</span><br/>(Pruebas)</td>
+          <td>
+            Suite de pruebas unitarias con <span class="code-inline">node:test</span> que valida el disparo de reglas, el encadenamiento multi-pasada, el cálculo MYCIN, las reglas personalizadas, la convergencia del Algoritmo Genético, la clasificación neuronal y la integridad del DOM (8/8 pruebas aprobadas).
+          </td>
+        </tr>
+      </tbody>
+    </table>
+      </td></tr></tbody>
+      <tfoot><tr><td><div class="print-spacer"></div></td></tr></tfoot>
+    </table>
+  </div>
+</body>
+</html>

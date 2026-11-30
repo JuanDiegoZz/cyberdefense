@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Unidad 4 — Artificial Neural Networks &amp; Proyecto Final</title>
+  <link rel="stylesheet" href="doc_style.css" />
+</head>
+<body>
+  <div class="toolbar">
+    <span>Vista previa imprimible — Unidad 4 y Proyecto Final (Formato TecNM Campus Monclova)</span>
+    <button onclick="window.print()">Guardar / Imprimir como PDF</button>
+  </div>
+
+  <div class="page">
+    <table class="print-layout">
+      <thead><tr><td><div class="print-spacer"></div></td></tr></thead>
+      <tbody><tr><td>
+    <div class="inst-header">
+      Tecnológico Nacional de México - Instituto<br />
+      Tecnológico Superior de Monclova
+    </div>
+    <div class="student-meta">
+      <strong>Alumno:</strong> Juan Diego Almaguer Tolentino | <strong>Matrícula:</strong> I22050319
+    </div>
+
+    <h1 class="doc-title">Artificial Neural Networks</h1>
+
+    <h2>1. Concept of Neural Networks</h2>
+    <p>
+      An <strong>Artificial Neural Network (ANN)</strong> is a computational learning model inspired by the
+      structure and signaling dynamics of biological neurons in the human brain (<u>MIT Deep Learning</u>,
+      <u>Wikipedia</u>). Unlike rule-based expert systems that rely on manually encoded symbolic statements, neural
+      networks learn hierarchical patterns directly from data by adjusting numerical connection weights through
+      <strong>backpropagation</strong> and <strong>gradient descent</strong> optimization.
+    </p>
+
+    <h3>Core Structural Elements</h3>
+    <ul>
+      <li>
+        <strong>Input Layer:</strong> Receives normalized numerical features extracted from raw signals, images,
+        text tokens, or network telemetry.
+      </li>
+      <li>
+        <strong>Hidden Layer(s):</strong> Perform weighted linear combinations followed by non-linear
+        <strong>activation functions</strong> (such as ReLU, Sigmoid, or Tanh) to learn intermediate representations.
+      </li>
+      <li>
+        <strong>Output Layer:</strong> Produces final class probabilities (via Sigmoid or Softmax) or continuous
+        regression predictions.
+      </li>
+      <li>
+        <strong>Single Neuron Computation:</strong> Computes <em>y = &sigma;(&Sigma; w<sub>i</sub>x<sub>i</sub> + b)</em>,
+        where <em>w<sub>i</sub></em> are learnable weights, <em>b</em> is a bias term, and <em>&sigma;</em> is a
+        non-linear activation function.
+      </li>
+    </ul>
+
+    <h2>2. Classification of Neural Networks</h2>
+    <p>
+      Artificial neural networks are classified according to their topology, information flow direction, and
+      specialized inductive bias:
+    </p>
+
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Architecture Type</th>
+          <th>Structural Characteristic</th>
+          <th>Typical Applications</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Feedforward (FNN / MLP)</td>
+          <td>Acyclic layer-by-layer propagation from input to output without feedback loops.</td>
+          <td>Tabular classification, anomaly scoring, and regression modeling.</td>
+        </tr>
+        <tr>
+          <td>Convolutional (CNN)</td>
+          <td>Applies spatial convolution kernels and pooling layers to capture local translation-invariant features.</td>
+          <td>Computer vision, medical imaging, and object detection.</td>
+        </tr>
+        <tr>
+          <td>Recurrent (RNN / LSTM / GRU)</td>
+          <td>Maintains recurrent hidden states and gating mechanisms to retain sequential context over time.</td>
+          <td>Time-series forecasting, speech recognition, and log sequence analysis.</td>
+        </tr>
+        <tr>
+          <td>Transformers</td>
+          <td>Replaces recurrence with parallel multi-head self-attention to model long-range token dependencies.</td>
+          <td>Large Language Models (LLMs), code generation, and multimodal reasoning.</td>
+        </tr>
+        <tr>
+          <td>Autoencoders &amp; Generative (GAN / VAE)</td>
+          <td>Learn compressed latent manifolds or synthesize new samples through reconstruction or adversarial training.</td>
+          <td>Unsupervised anomaly detection, denoising, and synthetic data generation.</td>
+        </tr>
+        <tr>
+          <td>Graph Neural Networks (GNN)</td>
+          <td>Performs message passing directly over graph nodes and edges.</td>
+          <td>Network intrusion graphs, fraud rings, and molecular modeling.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Fundamental Theorems of Neural Networks</h2>
+    <p>
+      The theoretical foundation of neural computation rests on classical mathematical theorems establishing both
+      representational power and learning boundaries (<u>IEEE</u>, <u>arXiv</u>):
+    </p>
+
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Theorem</th>
+          <th>Formal Statement and Significance</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Perceptron Convergence Theorem (Rosenblatt, 1962)</td>
+          <td>Guarantees that the perceptron learning rule converges in a finite number of steps if the training data is linearly separable. Conversely, Minsky &amp; Papert (1969) proved single-layer perceptrons cannot solve non-linear functions like XOR.</td>
+        </tr>
+        <tr>
+          <td>Universal Approximation Theorem (Cybenko, 1989; Hornik, 1989)</td>
+          <td>Proves that a feedforward neural network with a single hidden layer containing finitely many neurons and a continuous, non-polynomial activation function can approximate any continuous function on compact subsets of &#8477;<sup>n</sup> to arbitrary precision.</td>
+        </tr>
+        <tr>
+          <td>Kolmogorov–Arnold Representation Theorem</td>
+          <td>Demonstrates that any continuous multivariate function can be expressed as a finite composition of univariate continuous functions and addition, inspiring deep architectures and Kolmogorov–Arnold Networks (KANs).</td>
+        </tr>
+        <tr>
+          <td>No Free Lunch Theorem (Wolpert &amp; Macready)</td>
+          <td>Establishes that no single learning algorithm outperforms all others across every possible problem distribution; architectural design must align with domain structure.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. Current Developments</h2>
+    <ul>
+      <li>
+        <strong>Multimodal Foundation Models:</strong> Unified Transformer architectures capable of jointly
+        processing text, images, audio, video, and source code within extended context windows.
+      </li>
+      <li>
+        <strong>Mixture of Experts (MoE):</strong> Sparse neural routing activates only specialized sub-networks
+        per input token, dramatically increasing model capacity while keeping inference latency low.
+      </li>
+      <li>
+        <strong>Neuro-Symbolic AI:</strong> Combines deep neural perception with symbolic expert systems and
+        deterministic rule engines to achieve verifiable, auditable, and hallucination-free decisions (<u>arXiv</u>).
+      </li>
+      <li>
+        <strong>Physics-Informed Neural Networks (PINNs) &amp; Edge Quantization:</strong> Embedding physical
+        differential laws into loss functions and compressing models (4-bit/8-bit quantization) for edge sensors.
+      </li>
+    </ul>
+
+    <h2>5. Applications of Neural Networks</h2>
+    <ul>
+      <li>
+        <strong>Cybersecurity and Threat Detection:</strong> Real-time behavioral anomaly scoring, zero-day malware
+        classification, phishing URL detection, and automated SIEM triage.
+      </li>
+      <li>
+        <strong>Healthcare and Bioinformatics:</strong> Radiological tumor segmentation, clinical risk prediction, and
+        protein folding modeling (e.g., AlphaFold).
+      </li>
+      <li>
+        <strong>Autonomous Systems and Vision:</strong> Real-time perception for autonomous vehicles, industrial
+        quality inspection, and robotics control.
+      </li>
+      <li>
+        <strong>Finance and Industry:</strong> Credit fraud detection, predictive equipment maintenance, energy
+        demand forecasting, and algorithmic risk management.
+      </li>
+    </ul>
+
+    <!-- PROYECTO FINAL (ESPAÑOL, FORMATO TECNM) -->
+    <div class="page-break"></div>
+
+    <div class="center-title">Entrega del Proyecto Final</div>
+    <div class="center-subtitle">Presentación y Revisión — Fecha de entrega: 1 y 2 de Diciembre del 2026</div>
+
+    <h2>1. Identificación del Proyecto</h2>
+    <ul>
+      <li><strong>Nombre del Proyecto:</strong> <em>Cyber-Defense AI: Sistema Experto Neuro-Simbólico para Análisis de Amenazas en un SOC</em>.</li>
+      <li>
+        <strong>Objetivo General:</strong> Desarrollar una plataforma inteligente basada en un Sistema Experto con
+        reglas de producción (<span class="code-inline">SI ... ENTONCES</span>), encadenamiento hacia adelante
+        (<em>Forward Chaining</em>) y Factores de Certeza MYCIN, complementada con optimización evolutiva mediante
+        Algoritmo Genético (Unidad 3) y clasificación neuronal mediante Perceptrón Multicapa MLP 4-4-1 (Unidad 4),
+        para diagnosticar amenazas de ciberseguridad en tiempo real con total trazabilidad y explicabilidad.
+      </li>
+      <li>
+        <strong>Introducción:</strong> Los Centros de Operaciones de Seguridad (SOC) reciben diariamente miles de
+        alertas provenientes de firewalls, sensores IDS/IPS y registros de autenticación. <em>Cyber-Defense AI</em>
+        resuelve la saturación de alertas combinando el razonamiento simbólico auditable de los Sistemas Expertos con
+        la adaptabilidad de los Algoritmos Genéticos y las Redes Neuronales, ofreciendo al analista diagnósticos
+        transparentes, visualización topológica de red y acciones inmediatas de remediación.
+      </li>
+    </ul>
+
+    <h2>2. Descripción Funcional de la Interfaz Final</h2>
+    <table class="tecnm-table">
+      <thead>
+        <tr>
+          <th>Sección de la Interfaz</th>
+          <th>Descripción y Funcionamiento</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Barra Superior y Navegación</td>
+          <td>Muestra el estado del Motor Forward Chaining, latencia, reglas activas, simulador de ataques en vivo (<em>Simular Ataque</em>) y acceso a las 7 vistas operativas del sistema.</td>
+        </tr>
+        <tr>
+          <td>Panel Superior Visual (Bento Grid)</td>
+          <td>Integra el medidor radial de postura de riesgo, la <strong>Topología de Red en Vivo</strong> (Firewall Edge, WAF Web, SRV-SSH, DB-Core) que marca en rojo el nodo atacado, y la gráfica SVG de tráfico y picos anómalos.</td>
+        </tr>
+        <tr>
+          <td>Panel de Reglas y Vectores</td>
+          <td>Muestra el estado en tiempo real de las reglas aplicadas (<span class="code-inline">DISPARADA</span>, <span class="code-inline">OBSERVANDO</span>) y la distribución porcentual por vector de ataque (SSH, DDoS, SQLi, Escaneo).</td>
+        </tr>
+        <tr>
+          <td>Centro de Diagnóstico Heurístico</td>
+          <td>Presenta cada análisis en un pipeline de 4 etapas (<em>01 Memoria de Trabajo → 02 Forward Chaining → 03 Clasificador MLP → 04 Remediación</em>), barras de Certeza MYCIN vs Score MLP, carga de archivos (<span class="code-inline">Subir Log</span>) y mitigación en un clic.</td>
+        </tr>
+        <tr>
+          <td>Módulo IA Híbrida (U3 + U4)</td>
+          <td>Permite ejecutar en vivo el Algoritmo Genético para evolucionar umbrales óptimos de detección y manipular interactivamente los parámetros de entrada de la Red Neuronal MLP con su grafo SVG en tiempo real.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Verificación y Casos de Prueba</h2>
+    <p>
+      El sistema fue validado mediante pruebas unitarias automatizadas (<span class="code-inline">engine.test.mjs</span>)
+      obteniendo <strong>8 de 8 pruebas aprobadas</strong> (detección de fuerza bruta SSH R-802, inyección SQL R-415,
+      encadenamiento multi-pasada R-901, combinación de factores MYCIN, reglas personalizadas, convergencia del
+      Algoritmo Genético, clasificación de la Red Neuronal MLP e integridad de elementos DOM).
+    </p>
+      </td></tr></tbody>
+      <tfoot><tr><td><div class="print-spacer"></div></td></tr></tfoot>
+    </table>
+  </div>
+</body>
+</html>

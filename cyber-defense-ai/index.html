@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber-Defense AI | Security Operations Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-badge" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="m9 12 2 2 4-4"/>
+        </svg>
+      </div>
+      <div class="brand-info">
+        <div class="brand-eyebrow">TECNM MONCLOVA • SOC EXPERT SYSTEM</div>
+        <h1 class="brand-title">Cyber-Defense AI</h1>
+      </div>
+      <div class="status-chip" id="engineStatusPill">
+        <span class="pulse-dot"></span>
+        <span>Motor Forward Chaining Activo</span>
+      </div>
+    </div>
+
+    <div class="topbar-metrics">
+      <div class="top-metric-pill">
+        <span class="tm-label">Latencia</span>
+        <strong class="tm-val text-green" id="topLatency">12 ms</strong>
+      </div>
+      <div class="top-metric-pill">
+        <span class="tm-label">Reglas</span>
+        <strong class="tm-val" id="topRulesCount">6 Activas</strong>
+      </div>
+      <div class="top-metric-pill">
+        <span class="tm-label">Nodos</span>
+        <strong class="tm-val" id="topServers">48 / 50</strong>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-danger" id="btnSimulateAttack" title="Inyectar un incidente simulado en tiempo real">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        Simular Ataque
+      </button>
+      <button class="btn-icon" id="btnAlerts" title="Alertas activas">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        <span class="bell-badge" id="alertBadge">2</span>
+      </button>
+      <div class="analyst-card">
+        <div class="analyst-avatar">JD</div>
+        <div class="analyst-details">
+          <span class="analyst-name">Juan Diego A.</span>
+          <span class="analyst-role">SOC L2 · NODO-ALPHA</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace-shell">
+    <!-- LEFT NAVIGATION RAIL -->
+    <aside class="sidebar">
+      <div class="sidebar-group-label">OPERACIONES</div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-view="inference">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <div class="nav-text">
+            <strong>Monitor e Inferencia</strong>
+            <small>Consola y Topología</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="command">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <div class="nav-text">
+            <strong>Centro de Mando</strong>
+            <small>Resumen Ejecutivo</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="rules">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+          <div class="nav-text">
+            <strong>Base de Reglas</strong>
+            <small>Reglas SI ... ENTONCES</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="hybrid">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+          <div class="nav-text">
+            <strong>IA Híbrida (U3 + U4)</strong>
+            <small>Genético y Red MLP</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="threats">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+          <div class="nav-text">
+            <strong>Historial de Amenazas</strong>
+            <small>Bitácora SOC</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="telemetry">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          <div class="nav-text">
+            <strong>Telemetría y Logs</strong>
+            <small>Eventos en Bruto</small>
+          </div>
+        </button>
+        <button class="nav-item" data-view="nodes">
+          <svg class="nav-svg" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="8" rx="2" ry="2"/><rect x="2" y="14" width="20" height="8" rx="2" ry="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+          <div class="nav-text">
+            <strong>Nodos y Sensores</strong>
+            <small>Estado de Servidores</small>
+          </div>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom-card">
+        <div class="sb-header">
+          <span>Núcleo de Inferencia</span>
+          <span class="badge-online">ONLINE</span>
+        </div>
+        <div class="sb-stat-line">
+          <span>Umbral SSH / DDoS</span>
+          <strong id="sidebarThresholds">10 / 35</strong>
+        </div>
+        <div class="sb-progress">
+          <div class="sb-progress-fill" style="width: 92%"></div>
+        </div>
+        <button class="btn btn-secondary btn-full" id="btnUpdateHeuristics">Sincronizar Base v4.2</button>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <!-- PRIMARY VIEW -->
+      <section class="mission-view" id="view-inference">
+        <div class="bento-top-grid">
+          <!-- CARD 1: SECURITY POSTURE -->
+          <div class="card risk-card" id="threatBanner">
+            <div class="card-head">
+              <span class="card-kicker">Postura de Seguridad</span>
+              <span class="severity-pill" id="threatLevelBadge">Riesgo Medio</span>
+            </div>
+            <div class="risk-visual-row">
+              <div class="gauge-wrap">
+                <svg viewBox="0 0 120 120" class="gauge-svg">
+                  <circle cx="60" cy="60" r="48" class="gauge-track" />
+                  <circle cx="60" cy="60" r="48" class="gauge-fill" id="vulnGaugeArc" stroke-dasharray="301.6" stroke-dashoffset="175" />
+                </svg>
+                <div class="gauge-center">
+                  <strong id="vulnPct">42%</strong>
+                  <span>Riesgo</span>
+                </div>
+              </div>
+              <div class="mini-kpi-stack">
+                <div class="mkpi">
+                  <span class="mkpi-lbl">Mitigadas</span>
+                  <strong class="text-green" id="kpiNeutralized">34</strong>
+                </div>
+                <div class="mkpi">
+                  <span class="mkpi-lbl">Alertas</span>
+                  <strong class="text-amber" id="kpiWarnings">05</strong>
+                </div>
+                <div class="mkpi">
+                  <span class="mkpi-lbl">Críticas</span>
+                  <strong class="text-red" id="kpiCritical">02</strong>
+                </div>
+                <div class="mkpi">
+                  <span class="mkpi-lbl">Eventos Hoy</span>
+                  <strong id="eventsAnalyzed">148,290</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CARD 2: NETWORK TOPOLOGY -->
+          <div class="card topology-card">
+            <div class="card-head">
+              <span class="card-kicker">Topología de Red</span>
+              <span class="card-sub-badge" id="topologyStatusText">Monitoreando 4 nodos críticos</span>
+            </div>
+            <div class="topology-stage" id="topologyStage"></div>
+          </div>
+
+          <!-- CARD 3: TRAFFIC CHART -->
+          <div class="card chart-card">
+            <div class="card-head">
+              <span class="card-kicker">Tráfico y Anomalías</span>
+              <strong class="traffic-readout" id="trafficValue">1.84 Gbps</strong>
+            </div>
+            <svg id="trafficChart" viewBox="0 0 340 105" preserveAspectRatio="none"></svg>
+            <div class="chart-footer">
+              <span>T - 15 min</span>
+              <span class="text-amber" id="trafficPeakLabel">Pico detectado: Puerto 22</span>
+              <span>Ahora</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="mission-bottom-grid">
+          <!-- LEFT COLUMN -->
+          <div class="card rules-rail-card">
+            <div class="card-head">
+              <span class="card-kicker">Reglas Aplicadas</span>
+              <button class="text-link-btn" id="btnViewAllRules">Gestionar →</button>
+            </div>
+            <div class="applied-rules-list" id="appliedRulesList"></div>
+
+            <div class="vector-breakdown">
+              <div class="card-kicker" style="margin-bottom:10px;">Distribución por Vector</div>
+              <div class="vector-bar-item">
+                <div class="vb-label"><span>Fuerza Bruta SSH</span><span>48%</span></div>
+                <div class="vb-track"><div class="vb-fill bg-red" style="width:48%"></div></div>
+              </div>
+              <div class="vector-bar-item">
+                <div class="vb-label"><span>Ráfaga DDoS / CIDR</span><span>27%</span></div>
+                <div class="vb-track"><div class="vb-fill bg-amber" style="width:27%"></div></div>
+              </div>
+              <div class="vector-bar-item">
+                <div class="vb-label"><span>Inyección SQL / WAF</span><span>15%</span></div>
+                <div class="vb-track"><div class="vb-fill bg-blue" style="width:15%"></div></div>
+              </div>
+              <div class="vector-bar-item">
+                <div class="vb-label"><span>Escaneo de Puertos</span><span>10%</span></div>
+                <div class="vb-track"><div class="vb-fill bg-neutral" style="width:10%"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: EXPERT CONSOLE -->
+          <div class="card console-card">
+            <div class="console-topbar">
+              <div class="ct-left">
+                <div>
+                  <h2>Centro de Diagnóstico Heurístico <span class="tag-pill">Forward Chaining + MLP</span></h2>
+                  <div class="ct-meta">
+                    <span>Modo: <strong>Asistido</strong></span>
+                    <span>·</span>
+                    <span>Certeza Global: <strong id="globalCF">94%</strong></span>
+                    <span>·</span>
+                    <span>Depuración: <button class="toggle-pill" id="btnToggleDebug">ON</button></span>
+                  </div>
+                </div>
+              </div>
+              <div class="ct-actions">
+                <button class="btn btn-secondary btn-sm" id="btnExportTrace">Exportar JSON</button>
+                <button class="btn btn-secondary btn-sm" id="btnClearConsole">Limpiar</button>
+              </div>
+            </div>
+
+            <div class="console-feed" id="consoleFeed"></div>
+
+            <div class="console-dock">
+              <div class="quick-scenarios">
+                <span class="qs-label">Pruebas rápidas:</span>
+                <button class="qs-chip" data-query="Consultar logs completos de auth.log en 192.168.1.15 puerto 22">Auth.log SSH</button>
+                <button class="qs-chip" data-query="Alerta WAF: payload UNION SELECT detectado en puerto 443 hacia 10.0.0.12">Inyección SQL</button>
+                <button class="qs-chip" data-query="Escaneo de puertos nmap detectado y luego 30 intentos fallidos SSH puerto 22 hacia 192.168.1.15">Ataque Multi-Etapa</button>
+                <button class="qs-chip" data-query="Tráfico anómalo DDoS: 60 req/s hacia 10.0.0.12">Tráfico DDoS</button>
+              </div>
+
+              <form class="dock-input-row" id="consoleForm">
+                <label class="btn btn-secondary" title="Subir archivo .log, .txt, .csv o .json">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Subir Log
+                  <input type="file" id="logFileInput" accept=".log,.txt,.csv,.json" hidden />
+                </label>
+                <input
+                  type="text"
+                  id="consoleInput"
+                  placeholder="Describe una anomalía, IP o evento (ej. '45 intentos fallidos SSH puerto 22 en 192.168.1.15')..."
+                  autocomplete="off"
+                />
+                <button type="submit" class="btn btn-primary">Analizar</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECONDARY VIEWS -->
+      <section class="page-view hidden" id="view-command">
+        <div class="page-header">
+          <h2>Centro de Mando Ejecutivo</h2>
+          <p>Resumen consolidado del rendimiento del Sistema Experto, cobertura de reglas y estado operativo.</p>
+        </div>
+        <div class="command-grid" id="commandGrid"></div>
+      </section>
+
+      <section class="page-view hidden" id="view-rules">
+        <div class="page-header">
+          <h2>Base de Conocimientos (Reglas SI ... ENTONCES)</h2>
+          <p>Activa, desactiva o crea nuevas reglas heurísticas en vivo para probarlas en el Motor de Inferencia.</p>
+        </div>
+        <form class="rule-builder-card" id="ruleBuilderForm">
+          <input type="text" id="rbName" placeholder="Nombre (ej. Acceso RDP Sospechoso)" required />
+          <input type="text" id="rbKeyword" placeholder="Palabra clave (ej. rdp o 3389)" required />
+          <select id="rbSeverity">
+            <option value="CRÍTICA">CRÍTICA</option>
+            <option value="ALTA" selected>ALTA</option>
+            <option value="MEDIA">MEDIA</option>
+          </select>
+          <input type="number" id="rbCf" min="0.5" max="0.99" step="0.01" value="0.90" title="Factor de Certeza" />
+          <button type="submit" class="btn btn-primary">Crear Regla</button>
+        </form>
+        <div class="rules-table-wrap" id="rulesTableWrap"></div>
+      </section>
+
+      <section class="page-view hidden" id="view-hybrid">
+        <div class="page-header">
+          <h2>Laboratorio de IA Híbrida (Unidades 3 y 4)</h2>
+          <p>Optimización evolutiva de umbrales con Algoritmo Genético y clasificación neuronal en tiempo real con MLP 4-4-1.</p>
+        </div>
+        <div class="hybrid-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>Algoritmo Genético (Unidad 3)</h3>
+              <button class="btn btn-primary btn-sm" id="btnRunGA">Evolucionar Población</button>
+            </div>
+            <p class="muted-text">24 cromosomas · 25 generaciones · Selección por Torneo + Cruce Uniforme + Mutación + Elitismo</p>
+            <div id="gaResults" class="ga-results-box">
+              Presiona <strong>"Evolucionar Población"</strong> para calcular los umbrales óptimos de detección.
+            </div>
+            <svg id="gaFitnessChart" viewBox="0 0 360 120" class="ga-svg"></svg>
+            <button class="btn btn-secondary btn-full hidden" id="btnApplyGAThresholds" style="margin-top:12px;">
+              Aplicar Umbrales Óptimos al Motor
+            </button>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h3>Red Neuronal MLP 4-4-1 (Unidad 4)</h3>
+              <span class="tag-pill">ReLU + Sigmoide</span>
+            </div>
+            <p class="muted-text">Ajusta las variables de telemetría para observar las activaciones en tiempo real:</p>
+            <div class="mlp-controls">
+              <label>Intentos Fallidos SSH: <strong id="mlpValFails">45</strong>
+                <input type="range" id="mlpFails" min="0" max="60" value="45" />
+              </label>
+              <label>Tasa de Peticiones (req/s): <strong id="mlpValRps">20</strong>
+                <input type="range" id="mlpRps" min="0" max="80" value="20" />
+              </label>
+              <label>Puertos Escaneados: <strong id="mlpValPorts">1</strong>
+                <input type="range" id="mlpPorts" min="1" max="10" value="1" />
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="mlpPayload" /> Firma Crítica (SQLi / Exfiltración C2)
+              </label>
+            </div>
+            <div class="mlp-output" id="mlpOutput"></div>
+            <div class="neural-viz-wrap">
+              <div class="card-kicker" style="margin:10px 0 6px;">Arquitectura Neuronal en Vivo</div>
+              <svg id="neuralNetworkSvg" viewBox="0 0 360 150" class="neural-svg"></svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view hidden" id="view-threats">
+        <div class="page-header">
+          <h2>Historial de Amenazas Detectadas</h2>
+          <p>Incidentes inferidos durante la sesión con su nivel de certeza y estado de mitigación.</p>
+        </div>
+        <div class="threats-list" id="threatsList"></div>
+      </section>
+
+      <section class="page-view hidden" id="view-telemetry">
+        <div class="page-header">
+          <h2>Telemetría y Logs en Bruto</h2>
+          <p>Flujo de registros capturados desde Syslog, Snort, Zeek y consultas de analista.</p>
+        </div>
+        <div class="telemetry-box" id="telemetryBox"></div>
+      </section>
+
+      <section class="page-view hidden" id="view-nodes">
+        <div class="page-header">
+          <h2>Nodos y Sensores de Red</h2>
+          <p>Monitoreo de salud, carga de CPU, latencia y estado de aislamiento por servidor.</p>
+        </div>
+        <div class="nodes-grid" id="nodesGrid"></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="engine.js"></script>
+  <script src="ai_modules.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
