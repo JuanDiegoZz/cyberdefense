@@ -208,12 +208,17 @@
     const targetIp = uniqueIps.find((ip) => ip.startsWith('192.168.') || ip.startsWith('10.')) || uniqueIps[0] || null;
     const sourceIp = uniqueIps.find((ip) => ip !== targetIp) || uniqueIps[0] || null;
 
+    const allPortNumbers = [...lower.matchAll(/(?:puerto|port|dport|dst_port)[=:\s]+(\d{1,5})/g)].map((m) =>
+      parseInt(m[1], 10)
+    );
+    const servicePorts = allPortNumbers.filter((p) => p <= 10000);
     let port = null;
-    const portMatch = lower.match(/(?:puerto|port|dport|dst_port)[:=\s]+(\d{1,5})/);
-    if (portMatch) {
-      port = parseInt(portMatch[1], 10);
-    } else if (/\bssh\b/.test(lower)) {
+    if (servicePorts.includes(22) || /\bssh2?\b|\bsshd\b/.test(lower)) {
       port = 22;
+    } else if (servicePorts.length > 0) {
+      port = servicePorts[0];
+    } else if (allPortNumbers.length > 0) {
+      port = allPortNumbers[0];
     } else if (/\brdp\b/.test(lower)) {
       port = 3389;
     } else if (/\bhttps?\b/.test(lower)) {
@@ -234,9 +239,9 @@
     const reqMatch = lower.match(/(\d+)\s*(?:req\/s|rps|peticiones\/s)/);
     const reqPerSec = reqMatch ? parseInt(reqMatch[1], 10) : 0;
 
-    const protocol = /\bssh\b/.test(lower)
+    const protocol = /\bssh2?\b|\bsshd\b/.test(lower)
       ? 'SSH'
-      : /\bsql\b|\bhttp\b/.test(lower)
+      : /\bsql\b|\bhttps?\b/.test(lower)
         ? 'HTTP'
         : /\bdns\b/.test(lower)
           ? 'DNS'
@@ -248,7 +253,7 @@
       );
 
     const hasDdosPattern =
-      /ddos|dos\b|flood|saturaci[oó]n|ráfaga|trafico an[oó]malo|tráfico anómalo|rate limit|cidr/.test(lower);
+      /\bddos\b|\bdos\b|flood|saturaci[oó]n|ráfaga|trafico an[oó]malo|tráfico anómalo|rate limit|\bcidr\b/.test(lower);
 
     const hasTrafficSpike = /pico|spike|1\.84 gbps|gbps/.test(lower);
 
@@ -264,9 +269,7 @@
     const isBlacklistQuery = /abuseipdb|lista negra|listas negras|blacklist|reputaci[oó]n/.test(lower);
     const isHistoryQuery = /historial|history/.test(lower);
 
-    const distinctPorts = new Set(
-      (lower.match(/(?:puerto|port|dport)[=:\s]+(\d{1,5})/g) || []).map((m) => m.replace(/\D+/g, ''))
-    );
+    const distinctPorts = new Set(servicePorts.map(String));
 
     return {
       rawInput: text,

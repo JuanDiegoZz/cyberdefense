@@ -1,0 +1,4 @@
+# Zeek + Auth correlation log
+2026-12-01 17:02:01 [ZEEK-SCAN] Escaneo de puertos nmap detectado desde 45.155.205.9 hacia 192.168.1.15 en puerto 21, puerto 22, puerto 443, puerto 3389
+2026-12-01 17:02:18 [SSHD] Failed password for root from 45.155.205.9 port 22 ssh2 (32 intentos fallidos hacia 192.168.1.15)
+2026-12-01 17:02:22 [SSHD] Authentication failure; user=admin target=192.168.1.15 puerto 22

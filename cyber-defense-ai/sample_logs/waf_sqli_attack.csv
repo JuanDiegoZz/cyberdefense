@@ -1,0 +1,4 @@
+timestamp,src_ip,dst_ip,dst_port,protocol,method,payload,action
+2026-12-01T16:40:10Z,198.51.100.77,10.0.0.12,443,HTTP,GET,"/login?user=admin' OR 1=1--",BLOCKED
+2026-12-01T16:40:12Z,198.51.100.77,10.0.0.12,443,HTTP,POST,"/api/users?id=1 UNION SELECT username,password FROM users",BLOCKED
+2026-12-01T16:40:15Z,198.51.100.77,10.0.0.12,443,HTTP,POST,"/search?q='; DROP TABLE sessions;--",BLOCKED

@@ -1,0 +1,2 @@
+12/01-17:05:11.204112 [**] [1:2010935:3] ET DOS Inbound HTTP Flood Detected [**] 103.42.11.88 -> 10.0.0.12 puerto 443
+12/01-17:05:12.001420 [FIREWALL] Saturación de tráfico DDoS detectada: 72 req/s desde subred CIDR 103.42.11.0/24 (pico 1.84 Gbps)

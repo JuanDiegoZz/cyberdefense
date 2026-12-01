@@ -91,3 +91,19 @@ test('Every DOM getElementById in app.js exists in index.html', () => {
   const missing = ids.filter((id) => !html.includes(`id="${id}"`));
   assert.deepEqual(missing, []);
 });
+
+test('Sample log files trigger expected expert rules', () => {
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const samples = [
+    { file: 'auth_bruteforce.log', expectedRule: 'R-802' },
+    { file: 'waf_sqli_attack.csv', expectedRule: 'R-415' },
+    { file: 'zeek_multivector_apt.log', expectedRule: 'R-901' },
+    { file: 'ddos_flood_snort.txt', expectedRule: 'R-104' }
+  ];
+  for (const s of samples) {
+    const content = fs.readFileSync(path.join(dir, 'sample_logs', s.file), 'utf8');
+    const res = engine.runForwardChaining(`Archivo de log cargado (${s.file}):\n${content}`);
+    assert.equal(res.status, 'THREAT_DETECTED', `Expected threat for ${s.file}`);
+    assert.equal(res.primaryRule.id, s.expectedRule, `Expected ${s.expectedRule} for ${s.file}`);
+  }
+});
