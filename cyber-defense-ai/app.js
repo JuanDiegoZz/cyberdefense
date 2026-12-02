@@ -115,7 +115,7 @@
     els.vulnPct.textContent = `${state.vulnerabilityPct}%`;
 
     const enabledCount = state.rules.filter((r) => r.enabled).length;
-    els.topRulesCount.textContent = `${enabledCount} Activas`;
+    els.topRulesCount.textContent = `${enabledCount} Reglas Activas`;
     els.sidebarThresholds.textContent = `SSH >= ${state.thresholds.sshMaxFailures} · DDoS > ${state.thresholds.ddosMaxRps} rps`;
 
     const circumference = 301.6;
@@ -132,18 +132,28 @@
   }
 
   function renderTopology() {
+    const attackedIdx =
+      state.critical > 0
+        ? state.nodes.findIndex((n) => n.ip === state.attackedIp)
+        : -1;
+
     const html = state.nodes
       .map((node, idx) => {
-        const isAttacked = state.attackedIp === node.ip && state.critical > 0;
+        const isAttacked = idx === attackedIdx;
         const cls = isAttacked ? 'attacked' : node.status === 'MITIGADO' ? 'shielded' : '';
-        const linkDanger = isAttacked ? 'danger' : '';
+        // Iluminar el enlace de entrada hacia el nodo atacado (desde el exterior -> Firewall -> WAF -> destino)
+        const linkDanger = attackedIdx > 0 && idx < attackedIdx ? 'danger' : '';
         const connector = idx < state.nodes.length - 1 ? `<div class="topo-link ${linkDanger}"></div>` : '';
         const iconSvg = isAttacked ? ICONS.alert : ICONS[node.icon] || ICONS.server;
+        const statusText = isAttacked ? 'En alerta' : node.status === 'MITIGADO' ? 'Mitigado' : 'Protegido';
         return `
           <div class="topo-node ${cls}">
-            <span>${iconSvg}</span>
-            <span class="topo-name">${escapeHtml(node.name)}</span>
+            <div class="topo-node-top">
+              <span>${iconSvg}</span>
+              <span class="topo-name">${escapeHtml(node.name)}</span>
+            </div>
             <span class="topo-ip">${node.ip}</span>
+            <span class="topo-status">${statusText}</span>
           </div>
           ${connector}
         `;
@@ -245,8 +255,7 @@
       result.actions && result.actions.length
         ? result.actions
             .map((act) => {
-              const btnClass =
-                act.style === 'danger' ? 'btn-danger' : act.style === 'primary' ? 'btn-primary' : 'btn-secondary';
+              const btnClass = act.style === 'danger' ? 'btn-danger' : 'btn-secondary';
               return `<button class="btn btn-sm ${btnClass} action-btn" data-action-id="${act.id}">${escapeHtml(act.label)}</button>`;
             })
             .join('')

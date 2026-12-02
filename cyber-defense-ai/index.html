@@ -121,7 +121,13 @@
           </form>
 
           <div class="presets-block">
-            <div class="card-kicker" style="margin-bottom:8px;">Pruebas Rápidas (1 clic)</div>
+            <div class="presets-head-row">
+              <span class="card-kicker">Pruebas Rápidas (1 clic)</span>
+              <div class="agent-quick-links">
+                <button type="button" class="mini-pill qs-chip" data-query="¿Cuál es el estado actual de la red?">Estado de red</button>
+                <button type="button" class="mini-pill qs-chip" data-query="Hola, ¿qué puedes hacer?">Ayuda</button>
+              </div>
+            </div>
             <div class="presets-list">
               <button class="preset-btn qs-chip" data-query="El servidor 192.168.1.15 registra 45 intentos fallidos SSH en el puerto 22.">
                 <strong>Fuerza Bruta SSH</strong>
@@ -143,8 +149,8 @@
           </div>
 
           <div class="engine-mini-footer">
-            <span>Umbrales actuales: <strong id="sidebarThresholds">SSH ≥ 10 · DDoS &gt; 35 rps</strong></span>
-            <span>Reglas: <strong id="topRulesCount">6 Activas</strong></span>
+            <span class="footer-pill" id="sidebarThresholds">SSH &gt;= 10 · DDoS &gt; 35 rps</span>
+            <span class="footer-pill" id="topRulesCount">6 Reglas Activas</span>
           </div>
         </div>
 

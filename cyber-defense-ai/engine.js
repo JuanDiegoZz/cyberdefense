@@ -486,8 +486,8 @@
     const affectedHost = workingMemory.targetIp || workingMemory.sourceIp || 'el servidor analizado';
     const assistantMessage =
       firedRules.length > 1
-        ? `Atención: correlacioné ${firedRules.length} reglas (${firedRules.map((r) => r.id).join(' + ')}) en ${affectedHost}. El patrón principal indica "${primary.diagnosis}" con ${displayCF}% de certeza MYCIN. Te recomiendo ejecutar la contención de abajo cuanto antes.`
-        : `Analicé el evento sobre ${affectedHost} y activé la regla ${primary.id} (${primary.name}) con ${displayCF}% de certeza MYCIN. ${primary.recommendation}`;
+        ? `Atención: correlacioné ${firedRules.length} reglas (${firedRules.map((r) => r.id).join(' + ')}) sobre ${affectedHost}. Se trata de un ataque multi-etapa (${primary.diagnosis.replace(/\.$/, '')}) con ${displayCF}% de certeza MYCIN. Te sugiero contenerlo de inmediato con las acciones de abajo.`
+        : `Detecté una anomalía en ${affectedHost} mediante la regla ${primary.id} (${primary.name}) con ${displayCF}% de certeza MYCIN. Ya preparé las acciones de contención recomendadas abajo; ¿quieres aplicarlas o revisar el historial de este equipo?`;
 
     return {
       status: 'THREAT_DETECTED',
