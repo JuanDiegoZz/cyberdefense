@@ -64,6 +64,8 @@
     topologyStage: document.getElementById('topologyStage'),
     topologyStatusText: document.getElementById('topologyStatusText'),
     topRulesCount: document.getElementById('topRulesCount'),
+    navRulesBadge: document.getElementById('navRulesBadge'),
+    btnResetDemo: document.getElementById('btnResetDemo'),
     sidebarThresholds: document.getElementById('sidebarThresholds'),
     btnToggleDebug: document.getElementById('btnToggleDebug'),
     btnClearConsole: document.getElementById('btnClearConsole'),
@@ -116,6 +118,7 @@
 
     const enabledCount = state.rules.filter((r) => r.enabled).length;
     els.topRulesCount.textContent = `${enabledCount} Reglas Activas`;
+    if (els.navRulesBadge) els.navRulesBadge.textContent = enabledCount;
     els.sidebarThresholds.textContent = `SSH >= ${state.thresholds.sshMaxFailures} · DDoS > ${state.thresholds.ddosMaxRps} rps`;
 
     const circumference = 301.6;
@@ -227,7 +230,7 @@
     userBanner.className = 'msg-user';
     userBanner.innerHTML = `
       <div>
-        <div class="msg-user-meta">EVENTO ANALIZADO · ${nowTime()}</div>
+        <div class="msg-user-meta">EVENTO ANALIZADO · ${nowTime()} · ${result.latencyMs}ms</div>
         <div>${escapeHtml(inputText)}</div>
       </div>
       ${tags.length ? `<div class="msg-tags">${tags.map((t) => `<span class="fact-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
@@ -679,6 +682,30 @@
   els.aboutModal.addEventListener('click', (e) => {
     if (e.target === els.aboutModal) els.aboutModal.classList.add('hidden');
   });
+
+  if (els.btnResetDemo) {
+    els.btnResetDemo.addEventListener('click', () => {
+      state.rules = Engine.DEFAULT_RULES.map((r) => ({ ...r }));
+      state.thresholds = { ...Engine.DEFAULT_THRESHOLDS };
+      state.eventsAnalyzed = 148200;
+      state.neutralized = 34;
+      state.warnings = 4;
+      state.critical = 0;
+      state.vulnerabilityPct = 34;
+      state.attackedIp = '192.168.1.15';
+      state.incidentHistory = [];
+      state.lastTraces = [];
+      state.nodes.forEach((n) => {
+        n.status = n.ip === '192.168.1.15' ? 'ALERTA' : 'ONLINE';
+      });
+      els.consoleFeed.innerHTML = '';
+      switchView('inference');
+      handleAnalyze(
+        'El servidor 192.168.1.15 está registrando múltiples intentos de acceso denegados en el puerto 22 (45 conexiones fallidas/min).'
+      );
+      showToast('Demo reiniciada al estado inicial.');
+    });
+  }
 
   const SIMULATED_ATTACKS = [
     'Alerta IDS: 52 intentos fallidos SSH en puerto 22 hacia 192.168.1.15 desde 45.155.205.9.',
