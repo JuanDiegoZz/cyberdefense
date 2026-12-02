@@ -60,14 +60,12 @@
     consoleForm: document.getElementById('consoleForm'),
     consoleInput: document.getElementById('consoleInput'),
     logFileInput: document.getElementById('logFileInput'),
-    appliedRulesList: document.getElementById('appliedRulesList'),
     trafficChart: document.getElementById('trafficChart'),
     trafficValue: document.getElementById('trafficValue'),
     eventsAnalyzed: document.getElementById('eventsAnalyzed'),
     kpiNeutralized: document.getElementById('kpiNeutralized'),
     kpiWarnings: document.getElementById('kpiWarnings'),
     kpiCritical: document.getElementById('kpiCritical'),
-    alertBadge: document.getElementById('alertBadge'),
     vulnPct: document.getElementById('vulnPct'),
     vulnGaugeArc: document.getElementById('vulnGaugeArc'),
     threatBanner: document.getElementById('threatBanner'),
@@ -79,13 +77,14 @@
     btnToggleDebug: document.getElementById('btnToggleDebug'),
     btnClearConsole: document.getElementById('btnClearConsole'),
     btnExportTrace: document.getElementById('btnExportTrace'),
-    btnViewAllRules: document.getElementById('btnViewAllRules'),
     btnUpdateHeuristics: document.getElementById('btnUpdateHeuristics'),
     rulesTableWrap: document.getElementById('rulesTableWrap'),
     threatsList: document.getElementById('threatsList'),
     telemetryBox: document.getElementById('telemetryBox'),
     nodesGrid: document.getElementById('nodesGrid'),
-    commandGrid: document.getElementById('commandGrid'),
+    aboutModal: document.getElementById('aboutModal'),
+    btnAboutModal: document.getElementById('btnAboutModal'),
+    btnCloseModal: document.getElementById('btnCloseModal'),
     toastContainer: document.getElementById('toastContainer')
   };
 
@@ -122,22 +121,15 @@
     els.kpiNeutralized.textContent = pad2(state.neutralized);
     els.kpiWarnings.textContent = pad2(state.warnings);
     els.kpiCritical.textContent = pad2(state.critical);
-    els.alertBadge.textContent = state.critical;
     els.vulnPct.textContent = `${state.vulnerabilityPct}%`;
 
-    if (els.topRulesCount) {
-      const enabledCount = state.rules.filter((r) => r.enabled).length;
-      els.topRulesCount.textContent = `${enabledCount} Activas`;
-    }
-    if (els.sidebarThresholds) {
-      els.sidebarThresholds.textContent = `${state.thresholds.sshMaxFailures} / ${state.thresholds.ddosMaxRps}`;
-    }
+    const enabledCount = state.rules.filter((r) => r.enabled).length;
+    els.topRulesCount.textContent = `${enabledCount} Activas`;
+    els.sidebarThresholds.textContent = `SSH >= ${state.thresholds.sshMaxFailures} · DDoS > ${state.thresholds.ddosMaxRps} rps`;
 
-    if (els.vulnGaugeArc) {
-      const circumference = 301.6;
-      const offset = circumference - (state.vulnerabilityPct / 100) * circumference;
-      els.vulnGaugeArc.style.strokeDashoffset = offset.toFixed(1);
-    }
+    const circumference = 301.6;
+    const offset = circumference - (state.vulnerabilityPct / 100) * circumference;
+    els.vulnGaugeArc.style.strokeDashoffset = offset.toFixed(1);
 
     if (state.critical === 0) {
       els.threatBanner.classList.add('safe');
@@ -149,7 +141,6 @@
   }
 
   function renderTopology() {
-    if (!els.topologyStage) return;
     const html = state.nodes
       .map((node, idx) => {
         const isAttacked = state.attackedIp === node.ip && state.critical > 0;
@@ -169,35 +160,10 @@
       .join('');
 
     els.topologyStage.innerHTML = html;
-    if (els.topologyStatusText) {
-      els.topologyStatusText.textContent =
-        state.critical > 0 && state.attackedIp
-          ? `Alerta activa en ${state.attackedIp}`
-          : 'Todos los nodos protegidos';
-    }
-  }
-
-  function renderAppliedRules() {
-    const topRules = state.rules.slice(0, 4);
-    els.appliedRulesList.innerHTML = topRules
-      .map((rule) => {
-        const tagClass =
-          rule.status === 'DISPARADA'
-            ? 'tag-fired'
-            : rule.status === 'SUPERADA'
-              ? 'tag-exceeded'
-              : 'tag-watching';
-        return `
-          <div class="rule-mini-card">
-            <div>
-              <div class="rule-mini-title">${rule.id}: ${escapeHtml(rule.name)}</div>
-              <div class="rule-mini-sub">${escapeHtml(rule.category)} · FC ${Math.round(rule.cf * 100)}%</div>
-            </div>
-            <span class="status-tag ${tagClass}">${rule.status}</span>
-          </div>
-        `;
-      })
-      .join('');
+    els.topologyStatusText.textContent =
+      state.critical > 0 && state.attackedIp
+        ? `Alerta activa en ${state.attackedIp}`
+        : 'Todos los nodos protegidos';
   }
 
   function renderTrafficChart() {
@@ -244,35 +210,30 @@
     els.trafficValue.textContent = `${latest.toFixed(2)} Gbps`;
   }
 
-  function appendUserMessage(text, facts) {
-    const div = document.createElement('div');
-    div.className = 'msg-user';
+  function renderDiagnosisEntry(inputText, result) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'flex';
+    wrapper.style.flexDirection = 'column';
+    wrapper.style.gap = '10px';
+
+    const facts = result.workingMemory;
     const tags = [];
     if (facts.targetIp || facts.sourceIp) tags.push(`IP ${facts.targetIp || facts.sourceIp}`);
     if (facts.port) tags.push(`Puerto ${facts.port} (${facts.protocol})`);
     if (facts.failedAttempts) tags.push(`${facts.failedAttempts} fallos`);
 
-    div.innerHTML = `
+    const userBanner = document.createElement('div');
+    userBanner.className = 'msg-user';
+    userBanner.innerHTML = `
       <div>
-        <div class="msg-user-meta">EVENTO INGRESADO · ${nowTime()}</div>
-        <div>${escapeHtml(text)}</div>
+        <div class="msg-user-meta">EVENTO ANALIZADO · ${nowTime()}</div>
+        <div>${escapeHtml(inputText)}</div>
       </div>
-      ${
-        tags.length
-          ? `<div class="msg-tags">${tags.map((t) => `<span class="fact-pill">${escapeHtml(t)}</span>`).join('')}</div>`
-          : ''
-      }
+      ${tags.length ? `<div class="msg-tags">${tags.map((t) => `<span class="fact-pill">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
     `;
-    els.consoleFeed.appendChild(div);
-    els.consoleFeed.scrollTop = els.consoleFeed.scrollHeight;
-  }
-
-  function appendAiResponse(result) {
-    const div = document.createElement('div');
-    div.className = 'msg-ai';
 
     const neuralScore = AIModules
-      ? AIModules.predictNeuralAnomaly(result.workingMemory)
+      ? AIModules.predictNeuralAnomaly(facts)
       : { scorePct: 50, label: 'NORMAL' };
 
     const ruleFormula = result.primaryRule
@@ -280,12 +241,12 @@
       : 'Sin regla crítica disparada en esta consulta.';
 
     const wmDisplay = {
-      sourceIp: result.workingMemory.sourceIp,
-      targetIp: result.workingMemory.targetIp,
-      port: result.workingMemory.port,
-      protocol: result.workingMemory.protocol,
-      failedAttempts: result.workingMemory.failedAttempts,
-      reqPerSec: result.workingMemory.reqPerSec,
+      sourceIp: facts.sourceIp,
+      targetIp: facts.targetIp,
+      port: facts.port,
+      protocol: facts.protocol,
+      failedAttempts: facts.failedAttempts,
+      reqPerSec: facts.reqPerSec,
       umbralesActivos: state.thresholds
     };
 
@@ -302,12 +263,12 @@
 
     const traceSummary =
       state.debugMode && result.trace.length > 0
-        ? result.trace
-            .map((t) => `Pasada ${t.pass}: ${t.ruleId} (FC=${t.cf})`)
-            .join(' → ')
+        ? result.trace.map((t) => `Pasada ${t.pass}: ${t.ruleId} (FC=${t.cf})`).join(' → ')
         : 'Evaluación directa';
 
-    div.innerHTML = `
+    const aiCard = document.createElement('div');
+    aiCard.className = 'msg-ai';
+    aiCard.innerHTML = `
       <div class="diag-top-row">
         <div class="diag-headline">
           ${result.status === 'THREAT_DETECTED' ? ICONS.alert : ICONS.check}
@@ -328,7 +289,7 @@
       <div class="pipeline-strip">
         <div class="pipe-step">
           <div class="pipe-step-title">01 · MEMORIA DE TRABAJO</div>
-          <div>${escapeHtml(result.workingMemory.targetIp || result.workingMemory.sourceIp || 'Red Local')} · ${result.workingMemory.port ? 'Puerto ' + result.workingMemory.port : 'Telemetría'}</div>
+          <div>${escapeHtml(facts.targetIp || facts.sourceIp || 'Red Local')} · ${facts.port ? 'Puerto ' + facts.port : 'Telemetría'}</div>
         </div>
         <div class="pipe-step">
           <div class="pipe-step-title">02 · FORWARD CHAINING</div>
@@ -363,11 +324,11 @@
       <pre class="wm-details hidden">${escapeHtml(JSON.stringify(wmDisplay, null, 2))}</pre>
     `;
 
-    const wmBtn = div.querySelector('.wm-toggle-btn');
-    const wmPre = div.querySelector('.wm-details');
+    const wmBtn = aiCard.querySelector('.wm-toggle-btn');
+    const wmPre = aiCard.querySelector('.wm-details');
     wmBtn.addEventListener('click', () => wmPre.classList.toggle('hidden'));
 
-    div.querySelectorAll('.action-btn').forEach((btn) => {
+    aiCard.querySelectorAll('.action-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         btn.disabled = true;
         btn.textContent = `${btn.textContent} (Aplicado)`;
@@ -385,8 +346,10 @@
       });
     });
 
-    els.consoleFeed.appendChild(div);
-    els.consoleFeed.scrollTop = els.consoleFeed.scrollHeight;
+    wrapper.appendChild(userBanner);
+    wrapper.appendChild(aiCard);
+    els.consoleFeed.prepend(wrapper);
+    els.consoleFeed.scrollTop = 0;
   }
 
   function handleAnalyze(inputText) {
@@ -424,11 +387,9 @@
       });
     }
 
-    appendUserMessage(trimmed, result.workingMemory);
-    appendAiResponse(result);
+    renderDiagnosisEntry(trimmed, result);
     renderMetrics();
     renderTopology();
-    renderAppliedRules();
   }
 
   function switchView(viewName) {
@@ -440,11 +401,13 @@
     });
 
     if (viewName === 'rules') renderRulesView();
-    if (viewName === 'threats') renderThreatsView();
-    if (viewName === 'telemetry') renderTelemetryView();
-    if (viewName === 'nodes') renderNodesView();
-    if (viewName === 'command') renderCommandView();
     if (viewName === 'hybrid') updateMlpPreview();
+    if (viewName === 'monitoring') {
+      renderTrafficChart();
+      renderNodesView();
+      renderThreatsView();
+      renderTelemetryView();
+    }
   }
 
   function renderRulesView() {
@@ -466,7 +429,7 @@
               (r) => `
             <tr>
               <td class="text-cyan"><strong>${r.id}</strong></td>
-              <td><strong>${escapeHtml(r.name)}</strong><br/><span class="rule-mini-sub">${escapeHtml(r.category)}</span></td>
+              <td><strong>${escapeHtml(r.name)}</strong><br/><span style="font-size:11px;color:#71717a;">${escapeHtml(r.category)}</span></td>
               <td class="rule-code">${escapeHtml(r.ruleFormula)}</td>
               <td>${Math.round(r.cf * 100)}%</td>
               <td><span class="status-tag ${r.status === 'DISPARADA' ? 'tag-fired' : 'tag-watching'}">${r.status}</span></td>
@@ -494,13 +457,13 @@
     els.threatsList.innerHTML = state.incidentHistory
       .map(
         (inc) => `
-      <div class="card">
-        <div class="card-head">
+      <div class="card" style="padding:12px 14px;">
+        <div class="card-head" style="margin-bottom:6px;">
           <strong>${inc.id} · Regla ${inc.ruleId}</strong>
           <span class="tag-pill">Certeza ${inc.cf}</span>
         </div>
-        <p style="margin-bottom:6px;font-weight:600;">${escapeHtml(inc.title)}</p>
-        <span class="rule-mini-sub">Host: ${escapeHtml(inc.host)} · Hora: ${inc.time} · Estado: ${inc.status}</span>
+        <p style="margin-bottom:4px;font-weight:600;font-size:13px;">${escapeHtml(inc.title)}</p>
+        <span style="font-size:11.5px;color:#71717a;">Host: ${escapeHtml(inc.host)} · Hora: ${inc.time} · Estado: ${inc.status}</span>
       </div>`
       )
       .join('');
@@ -514,38 +477,17 @@
     els.nodesGrid.innerHTML = state.nodes
       .map(
         (n) => `
-      <div class="card">
-        <div class="card-head">
+      <div class="card" style="padding:14px;">
+        <div class="card-head" style="margin-bottom:6px;">
           <strong>${escapeHtml(n.name)}</strong>
-          <span class="${n.status === 'ONLINE' || n.status === 'MITIGADO' ? 'text-green' : 'text-amber'}">${n.status}</span>
+          <span class="${n.status === 'ONLINE' || n.status === 'MITIGADO' ? 'text-green' : 'text-amber'}" style="font-size:11.5px;font-weight:700;">${n.status}</span>
         </div>
-        <div class="rule-mini-sub" style="margin-bottom:8px;">IP: ${n.ip} · Latencia: ${n.latency}</div>
+        <div style="font-size:11.5px;color:#71717a;margin-bottom:8px;">IP: ${n.ip} · Latencia: ${n.latency}</div>
         <div class="vb-label"><span>Uso de CPU</span><span>${n.cpu}%</span></div>
         <div class="vb-track"><div class="vb-fill ${n.cpu > 75 ? 'bg-red' : 'bg-blue'}" style="width:${n.cpu}%"></div></div>
       </div>`
       )
       .join('');
-  }
-
-  function renderCommandView() {
-    els.commandGrid.innerHTML = `
-      <div class="card">
-        <div class="card-kicker">Eventos Analizados</div>
-        <div style="font-size:28px;font-weight:700;font-family:var(--font-mono);margin-top:8px;">${formatNumber(state.eventsAnalyzed)}</div>
-      </div>
-      <div class="card">
-        <div class="card-kicker">Reglas Activas</div>
-        <div class="text-cyan" style="font-size:28px;font-weight:700;font-family:var(--font-mono);margin-top:8px;">${state.rules.filter((r) => r.enabled).length} / ${state.rules.length}</div>
-      </div>
-      <div class="card">
-        <div class="card-kicker">Amenazas Mitigadas</div>
-        <div class="text-green" style="font-size:28px;font-weight:700;font-family:var(--font-mono);margin-top:8px;">${state.neutralized}</div>
-      </div>
-      <div class="card">
-        <div class="card-kicker">Umbrales Activos</div>
-        <div style="font-size:15px;font-weight:600;font-family:var(--font-mono);margin-top:10px;">SSH ≥ ${state.thresholds.sshMaxFailures} | DDoS > ${state.thresholds.ddosMaxRps} rps</div>
-      </div>
-    `;
   }
 
   function updateMlpPreview() {
@@ -631,8 +573,6 @@
     if (btn) switchView(btn.dataset.view);
   });
 
-  els.btnViewAllRules.addEventListener('click', () => switchView('rules'));
-
   els.consoleForm.addEventListener('submit', (e) => {
     e.preventDefault();
     const val = els.consoleInput.value;
@@ -659,12 +599,12 @@
 
   els.btnToggleDebug.addEventListener('click', () => {
     state.debugMode = !state.debugMode;
-    els.btnToggleDebug.textContent = state.debugMode ? 'ON' : 'OFF';
+    els.btnToggleDebug.textContent = `Traza: ${state.debugMode ? 'ON' : 'OFF'}`;
   });
 
   els.btnClearConsole.addEventListener('click', () => {
     els.consoleFeed.innerHTML = '';
-    showToast('Consola limpiada.');
+    showToast('Resultados limpiados.');
   });
 
   els.btnExportTrace.addEventListener('click', () => {
@@ -679,6 +619,12 @@
 
   els.btnUpdateHeuristics.addEventListener('click', () => {
     showToast('Base de Heurísticas v4.2 sincronizada.');
+  });
+
+  els.btnAboutModal.addEventListener('click', () => els.aboutModal.classList.remove('hidden'));
+  els.btnCloseModal.addEventListener('click', () => els.aboutModal.classList.add('hidden'));
+  els.aboutModal.addEventListener('click', (e) => {
+    if (e.target === els.aboutModal) els.aboutModal.classList.add('hidden');
   });
 
   const SIMULATED_ATTACKS = [
@@ -698,7 +644,6 @@
       simIndex += 1;
       state.trafficSeries.shift();
       state.trafficSeries.push(Number((1.75 + Math.random() * 0.45).toFixed(2)));
-      renderTrafficChart();
       handleAnalyze(scenario);
       showToast('Incidente simulado en tiempo real.');
     });
@@ -717,7 +662,6 @@
       ruleBuilderForm.reset();
       document.getElementById('rbCf').value = '0.90';
       renderRulesView();
-      renderAppliedRules();
       renderMetrics();
       showToast(`Regla ${newRule.id} creada y activada.`);
     });
@@ -783,7 +727,6 @@
   function init() {
     renderMetrics();
     renderTopology();
-    renderAppliedRules();
     renderTrafficChart();
 
     handleAnalyze(
@@ -794,7 +737,9 @@
       const next = Number((0.9 + Math.random() * 0.95).toFixed(2));
       state.trafficSeries.shift();
       state.trafficSeries.push(next);
-      renderTrafficChart();
+      if (!document.getElementById('view-monitoring').classList.contains('hidden')) {
+        renderTrafficChart();
+      }
     }, 4000);
   }
 
