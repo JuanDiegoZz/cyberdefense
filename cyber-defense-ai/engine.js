@@ -268,6 +268,14 @@
 
     const isBlacklistQuery = /abuseipdb|lista negra|listas negras|blacklist|reputaci[oó]n/.test(lower);
     const isHistoryQuery = /historial|history/.test(lower);
+    const isHelpOrGreeting =
+      /^(hola|buenas|hey|hi|hello|ayuda|help)\b|qu[eé]\s+(puedes|haces|eres|sabes)|c[oó]mo\s+funciona|qu[eé]\s+es\s+esto|explica|gu[ií]a/.test(
+        lower
+      );
+    const isStatusQuery =
+      /estado\s+de\s+la\s+red|c[oó]mo\s+est[aá]\s+la\s+red|resumen|qu[eé]\s+pas[oó]|qu[eé]\s+amenazas|cu[aá]ntas\s+reglas|diagn[oó]stico\s+general/.test(
+        lower
+      );
 
     const distinctPorts = new Set(servicePorts.map(String));
 
@@ -291,6 +299,8 @@
       hasMalwareSignal: hasExfiltration,
       isBlacklistQuery,
       isHistoryQuery,
+      isHelpOrGreeting,
+      isStatusQuery,
       bandwidthGbps: hasDdosPattern || hasTrafficSpike ? '1.84' : '0.42'
     };
   }
@@ -299,8 +309,9 @@
    * Ejecuta el Motor de Inferencia con Encadenamiento Hacia Adelante (Forward Chaining).
    * Realiza múltiples pasadas hasta que no se disparen nuevas reglas.
    */
-  function runForwardChaining(rawInput, customRules, thresholds) {
+  function runForwardChaining(rawInput, customRules, thresholds, context) {
     const startTime = Date.now();
+    const ctx = context || {};
     const activeThresholds = { ...DEFAULT_THRESHOLDS, ...(thresholds || {}) };
     const rules = (customRules || DEFAULT_RULES).filter((r) => r.enabled);
     const workingMemory = extractFacts(rawInput);
@@ -351,8 +362,67 @@
       combinedCF = combineCertaintyFactors(combinedCF, r.cf);
     }
 
+    // Fallback para consultas conversacionales de ayuda o estado como Agente Asistente
+    if (firedRules.length === 0 && (workingMemory.isHelpOrGreeting || workingMemory.isStatusQuery)) {
+      const critCount = ctx.critical !== undefined ? ctx.critical : 2;
+      const riskPct = ctx.vulnerabilityPct !== undefined ? ctx.vulnerabilityPct : 42;
+      const mitCount = ctx.neutralized !== undefined ? ctx.neutralized : 34;
+      const hostFocus = ctx.attackedIp || '192.168.1.15';
+
+      if (workingMemory.isStatusQuery) {
+        return {
+          status: 'ASSISTANT_HELP',
+          latencyMs: Math.max(10, Date.now() - startTime + 14),
+          certaintyFactorPct: 95.0,
+          primaryRule: null,
+          firedRules: [],
+          workingMemory,
+          trace,
+          assistantMessage:
+            critCount > 0
+              ? `Actualmente detecto ${critCount} amenaza(s) crítica(s) activa(s) y un nivel de riesgo del ${riskPct}%. El nodo principal bajo alerta es ${hostFocus}. Ya hemos mitigado ${mitCount} incidentes hoy y tengo ${rules.length} reglas activas vigilando la red.`
+              : `La red se encuentra estable (riesgo del ${riskPct}%) con ${mitCount} amenazas mitigadas y 0 alertas críticas pendientes. Sigo monitoreando los 4 nodos con ${rules.length} reglas activas.`,
+          diagnosis: `Resumen del estado de red (${critCount > 0 ? 'Con alertas activas' : 'Estable'})`,
+          recommendation:
+            critCount > 0
+              ? `Revisa el host ${hostFocus} o aplica una de las acciones de contención sugeridas.`
+              : 'Mantener monitoreo continuo o ejecutar una simulación para validar las defensas.',
+          evidence: `Estado consultado en memoria: ${rules.length} reglas activas · Umbrales SSH >= ${activeThresholds.sshMaxFailures}, DDoS > ${activeThresholds.ddosMaxRps} rps.`,
+          actions: [],
+          followUps: [
+            `Ver historial del host ${hostFocus}`,
+            `Verificar listas negras AbuseIPDB para ${hostFocus}`,
+            'El servidor 192.168.1.15 registra 45 intentos fallidos SSH en el puerto 22.'
+          ]
+        };
+      }
+
+      return {
+        status: 'ASSISTANT_HELP',
+        latencyMs: Math.max(9, Date.now() - startTime + 12),
+        certaintyFactorPct: 98.0,
+        primaryRule: null,
+        firedRules: [],
+        workingMemory,
+        trace,
+        assistantMessage:
+          `¡Hola! Soy tu agente asistente Cyber-Defense AI. Estoy aquí para ayudarte a detectar y mitigar amenazas: puedes describirme un incidente en texto libre, preguntarme por el estado de la red, o subir un archivo de log (.log, .csv, .txt). Evalúo cada caso con ${rules.length} reglas expertas (Forward Chaining) y una Red Neuronal MLP.`,
+        diagnosis: 'Agente Asistente SOC listo para ayudarte',
+        recommendation:
+          'Prueba hacer clic en una de las sugerencias de abajo o sube uno de los logs de ejemplo.',
+        evidence: 'Módulos disponibles: Motor Experto (U2), Algoritmo Genético (U3) y Red MLP (U4).',
+        actions: [],
+        followUps: [
+          '¿Cuál es el estado actual de la red?',
+          'Alerta WAF: payload UNION SELECT detectado en puerto 443 hacia 10.0.0.12',
+          'Escaneo de puertos nmap detectado y luego 30 intentos fallidos SSH puerto 22 hacia 192.168.1.15'
+        ]
+      };
+    }
+
     // Fallback para consultas informativas (ej. historial o AbuseIPDB sin ataque explícito)
     if (firedRules.length === 0 && (workingMemory.isBlacklistQuery || workingMemory.isHistoryQuery)) {
+      const target = workingMemory.targetIp || workingMemory.sourceIp || '192.168.1.15';
       return {
         status: 'INFO',
         latencyMs: Math.max(12, Date.now() - startTime + 18),
@@ -361,15 +431,19 @@
         firedRules: [],
         workingMemory,
         trace,
+        assistantMessage: workingMemory.isBlacklistQuery
+          ? `Revisé las listas de reputación para ${target}: registra 14 reportes recientes asociados a escaneo de puertos e intentos de acceso SSH. Te aconsejo mantenerla vigilada o aislarla si vuelve a intentar conectarse.`
+          : `Consulté la bitácora del host ${target}: presenta 3 alertas previas en las últimas 24 horas relacionadas con el puerto 22 y ráfagas de red.`,
         diagnosis: workingMemory.isBlacklistQuery
-          ? `Consulta de reputación IP (${workingMemory.sourceIp || '192.168.1.15'}): 14 reportes recientes por escaneo SSH y credenciales.`
-          : `Historial del host ${workingMemory.targetIp || '192.168.1.15'}: 3 alertas en las últimas 24h (Puerto 22 y tasa CIDR).`,
+          ? `Consulta de reputación IP (${target}): 14 reportes recientes por escaneo SSH.`
+          : `Historial del host ${target}: 3 alertas en las últimas 24h.`,
         recommendation:
           'Mantener monitoreo activo en el nodo y correlacionar eventos con el archivo auth.log.',
         evidence: 'Consulta directa sobre la Base de Hechos y registros históricos del SIEM.',
         actions: [
           { id: 'create_ticket', label: 'Generar Ticket en SIEM', style: 'neutral', icon: 'ticket' }
-        ]
+        ],
+        followUps: [`¿Cuál es el estado actual de la red?`]
       };
     }
 
@@ -382,11 +456,17 @@
         firedRules: [],
         workingMemory,
         trace,
-        diagnosis: 'Sin anomalías críticas detectadas según las reglas activas en la Base de Conocimientos.',
+        assistantMessage:
+          'Analicé tu mensaje y por ahora no encontré indicadores de un ataque conocido según las reglas activas. Si deseas que evalúe un incidente específico, indícame la IP, el puerto, un archivo de log o pregúntame por el estado de la red.',
+        diagnosis: 'Sin anomalías críticas detectadas según las reglas activas.',
         recommendation:
-          'Continuar la observación pasiva. Si sospechas de un evento específico, incluye IP, puerto, protocolo o carga un archivo de log.',
+          'Si sospechas de un evento específico, incluye IP, puerto, protocolo o sube un archivo de log.',
         evidence: `Entrada analizada (${workingMemory.rawInput.length} caracteres). No se cumplieron umbrales de disparo.`,
-        actions: []
+        actions: [],
+        followUps: [
+          '¿Cuál es el estado actual de la red?',
+          'Hola, ¿qué puedes hacer?'
+        ]
       };
     }
 
@@ -403,6 +483,12 @@
         ? Number((Math.min(0.99, primary.cf + 0.018) * 100).toFixed(1))
         : Number((combinedCF * 100).toFixed(1));
 
+    const affectedHost = workingMemory.targetIp || workingMemory.sourceIp || 'el servidor analizado';
+    const assistantMessage =
+      firedRules.length > 1
+        ? `Atención: correlacioné ${firedRules.length} reglas (${firedRules.map((r) => r.id).join(' + ')}) en ${affectedHost}. El patrón principal indica "${primary.diagnosis}" con ${displayCF}% de certeza MYCIN. Te recomiendo ejecutar la contención de abajo cuanto antes.`
+        : `Analicé el evento sobre ${affectedHost} y activé la regla ${primary.id} (${primary.name}) con ${displayCF}% de certeza MYCIN. ${primary.recommendation}`;
+
     return {
       status: 'THREAT_DETECTED',
       latencyMs: Math.max(12, Date.now() - startTime + 180),
@@ -411,10 +497,16 @@
       firedRules,
       workingMemory,
       trace,
+      assistantMessage,
       diagnosis: primary.diagnosis,
       recommendation: primary.recommendation,
       evidence: primary.evidenceTemplate(workingMemory),
-      actions: primary.actions
+      actions: primary.actions,
+      followUps: [
+        `Verificar listas negras AbuseIPDB para ${affectedHost}`,
+        `Ver historial del host ${affectedHost}`,
+        '¿Cuál es el estado actual de la red?'
+      ]
     };
   }
 

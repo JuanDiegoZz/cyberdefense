@@ -13,7 +13,8 @@
     shield: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
     alert: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
     database: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>',
-    check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+    check: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>',
+    bot: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></svg>'
   };
 
   const state = {
@@ -21,24 +22,14 @@
     thresholds: { ...Engine.DEFAULT_THRESHOLDS },
     pendingGAThresholds: null,
     debugMode: true,
-    eventsAnalyzed: 148290,
+    eventsAnalyzed: 148200,
     neutralized: 34,
-    warnings: 5,
-    critical: 2,
-    vulnerabilityPct: 42,
+    warnings: 4,
+    critical: 0,
+    vulnerabilityPct: 34,
     attackedIp: '192.168.1.15',
     trafficSeries: [0.65, 0.72, 0.68, 0.81, 0.76, 0.92, 1.15, 0.98, 1.42, 1.84, 1.38, 1.24],
-    incidentHistory: [
-      {
-        id: 'INC-8821',
-        time: '14:31:12',
-        ruleId: 'R-802',
-        title: 'Posible ataque de fuerza bruta por SSH.',
-        host: '192.168.1.15',
-        cf: '96.8%',
-        status: 'ACTIVO'
-      }
-    ],
+    incidentHistory: [],
     rawLogs: [
       '[14:30:02] auth.log sshd[4821]: Failed password for invalid user admin from 185.220.101.4 port 51234 ssh2',
       '[14:30:15] auth.log sshd[4829]: Failed password for root from 185.220.101.4 port 51290 ssh2 (x45/min -> 192.168.1.15:22)',
@@ -266,67 +257,101 @@
         ? result.trace.map((t) => `Pasada ${t.pass}: ${t.ruleId} (FC=${t.cf})`).join(' → ')
         : 'Evaluación directa';
 
+    const agentHtml = result.assistantMessage
+      ? `<div class="agent-bubble">
+          <div class="agent-avatar">${ICONS.bot}</div>
+          <div>
+            <div class="agent-label">Agente Asistente Cyber-Defense</div>
+            <div class="agent-text">${escapeHtml(result.assistantMessage)}</div>
+          </div>
+        </div>`
+      : '';
+
+    const followUpsHtml =
+      result.followUps && result.followUps.length
+        ? `<div class="followups-row">
+            <span class="followup-label">¿Cómo seguimos?</span>
+            ${result.followUps
+              .map((q) => `<button type="button" class="followup-btn" data-followup="${escapeHtml(q)}">${escapeHtml(q)}</button>`)
+              .join('')}
+          </div>`
+        : '';
+
+    const isHelp = result.status === 'ASSISTANT_HELP';
+
     const aiCard = document.createElement('div');
     aiCard.className = 'msg-ai';
     aiCard.innerHTML = `
-      <div class="diag-top-row">
-        <div class="diag-headline">
-          ${result.status === 'THREAT_DETECTED' ? ICONS.alert : ICONS.check}
-          <span>${escapeHtml(result.diagnosis)}</span>
-        </div>
-        <div class="confidence-meters">
-          <div class="meter-box">
-            <div class="meter-head"><span>Certeza MYCIN</span><span class="text-cyan">${result.certaintyFactorPct}%</span></div>
-            <div class="meter-bar"><div class="meter-fill-blue" style="width:${result.certaintyFactorPct}%"></div></div>
-          </div>
-          <div class="meter-box">
-            <div class="meter-head"><span>Score Red MLP</span><span class="text-amber">${neuralScore.scorePct}%</span></div>
-            <div class="meter-bar"><div class="meter-fill-amber" style="width:${neuralScore.scorePct}%"></div></div>
-          </div>
-        </div>
-      </div>
+      ${agentHtml}
+      ${
+        isHelp
+          ? ''
+          : `<div class="diag-top-row">
+              <div class="diag-headline">
+                ${result.status === 'THREAT_DETECTED' ? ICONS.alert : ICONS.check}
+                <span>${escapeHtml(result.diagnosis)}</span>
+              </div>
+              <div class="confidence-meters">
+                <div class="meter-box">
+                  <div class="meter-head"><span>Certeza MYCIN</span><span class="text-cyan">${result.certaintyFactorPct}%</span></div>
+                  <div class="meter-bar"><div class="meter-fill-blue" style="width:${result.certaintyFactorPct}%"></div></div>
+                </div>
+                <div class="meter-box">
+                  <div class="meter-head"><span>Score Red MLP</span><span class="text-amber">${neuralScore.scorePct}%</span></div>
+                  <div class="meter-bar"><div class="meter-fill-amber" style="width:${neuralScore.scorePct}%"></div></div>
+                </div>
+              </div>
+            </div>
 
-      <div class="pipeline-strip">
-        <div class="pipe-step">
-          <div class="pipe-step-title">01 · MEMORIA DE TRABAJO</div>
-          <div>${escapeHtml(facts.targetIp || facts.sourceIp || 'Red Local')} · ${facts.port ? 'Puerto ' + facts.port : 'Telemetría'}</div>
-        </div>
-        <div class="pipe-step">
-          <div class="pipe-step-title">02 · FORWARD CHAINING</div>
-          <div>${escapeHtml(traceSummary)}</div>
-        </div>
-        <div class="pipe-step">
-          <div class="pipe-step-title">03 · CLASIFICADOR MLP</div>
-          <div>${neuralScore.label} (${neuralScore.scorePct}%)</div>
-        </div>
-        <div class="pipe-step">
-          <div class="pipe-step-title">04 · REMEDIACIÓN</div>
-          <div>${result.actions.length ? result.actions.length + ' acciones sugeridas' : 'Monitoreo continuo'}</div>
-        </div>
-      </div>
+            <div class="pipeline-strip">
+              <div class="pipe-step">
+                <div class="pipe-step-title">01 · MEMORIA DE TRABAJO</div>
+                <div>${escapeHtml(facts.targetIp || facts.sourceIp || 'Red Local')} · ${facts.port ? 'Puerto ' + facts.port : 'Telemetría'}</div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-step-title">02 · FORWARD CHAINING</div>
+                <div>${escapeHtml(traceSummary)}</div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-step-title">03 · CLASIFICADOR MLP</div>
+                <div>${neuralScore.label} (${neuralScore.scorePct}%)</div>
+              </div>
+              <div class="pipe-step">
+                <div class="pipe-step-title">04 · REMEDIACIÓN</div>
+                <div>${result.actions.length ? result.actions.length + ' acciones sugeridas' : 'Monitoreo continuo'}</div>
+              </div>
+            </div>
 
-      <div class="diag-columns">
-        <div class="evidence-box">
-          <div class="evidence-label">Evidencia y Recomendación</div>
-          <p style="margin-bottom:6px;">${escapeHtml(result.evidence)}</p>
-          <p style="color:#a1a1aa;font-size:12.5px;"><strong style="color:#f4f4f5;">Acción:</strong> ${escapeHtml(result.recommendation)}</p>
-        </div>
-        <div class="evidence-box">
-          <div class="evidence-label">Regla Lógica Disparada ${result.primaryRule ? '(' + result.primaryRule.id + ')' : ''}</div>
-          <div class="rule-code">${escapeHtml(ruleFormula)}</div>
-        </div>
-      </div>
+            <div class="diag-columns">
+              <div class="evidence-box">
+                <div class="evidence-label">Evidencia y Recomendación</div>
+                <p style="margin-bottom:6px;">${escapeHtml(result.evidence)}</p>
+                <p style="color:#a1a1aa;font-size:12.5px;"><strong style="color:#f4f4f5;">Acción:</strong> ${escapeHtml(result.recommendation)}</p>
+              </div>
+              <div class="evidence-box">
+                <div class="evidence-label">Regla Lógica Disparada ${result.primaryRule ? '(' + result.primaryRule.id + ')' : ''}</div>
+                <div class="rule-code">${escapeHtml(ruleFormula)}</div>
+              </div>
+            </div>
 
-      <div class="actions-row">
-        ${actionsHtml}
-        <button class="btn btn-secondary btn-sm wm-toggle-btn" type="button">Ver Memoria de Trabajo</button>
-      </div>
-      <pre class="wm-details hidden">${escapeHtml(JSON.stringify(wmDisplay, null, 2))}</pre>
+            <div class="actions-row">
+              ${actionsHtml}
+              <button class="btn btn-secondary btn-sm wm-toggle-btn" type="button">Ver Memoria de Trabajo</button>
+            </div>
+            <pre class="wm-details hidden">${escapeHtml(JSON.stringify(wmDisplay, null, 2))}</pre>`
+      }
+      ${followUpsHtml}
     `;
 
     const wmBtn = aiCard.querySelector('.wm-toggle-btn');
     const wmPre = aiCard.querySelector('.wm-details');
-    wmBtn.addEventListener('click', () => wmPre.classList.toggle('hidden'));
+    if (wmBtn && wmPre) {
+      wmBtn.addEventListener('click', () => wmPre.classList.toggle('hidden'));
+    }
+
+    aiCard.querySelectorAll('.followup-btn').forEach((fBtn) => {
+      fBtn.addEventListener('click', () => handleAnalyze(fBtn.dataset.followup));
+    });
 
     aiCard.querySelectorAll('.action-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -338,6 +363,9 @@
         if (state.critical === 0) {
           state.nodes.forEach((n) => {
             if (n.ip === state.attackedIp) n.status = 'MITIGADO';
+          });
+          state.incidentHistory.forEach((inc) => {
+            if (inc.host === state.attackedIp) inc.status = 'MITIGADO';
           });
         }
         renderMetrics();
@@ -356,7 +384,13 @@
     const trimmed = inputText.trim();
     if (!trimmed) return;
 
-    const result = Engine.runForwardChaining(trimmed, state.rules, state.thresholds);
+    const result = Engine.runForwardChaining(trimmed, state.rules, state.thresholds, {
+      critical: state.critical,
+      neutralized: state.neutralized,
+      warnings: state.warnings,
+      vulnerabilityPct: state.vulnerabilityPct,
+      attackedIp: state.attackedIp
+    });
     state.lastTraces.push({ timestamp: nowTime(), input: trimmed, result });
 
     state.eventsAnalyzed += Math.floor(Math.random() * 140) + 25;
@@ -369,6 +403,9 @@
       });
       if (result.workingMemory.targetIp) {
         state.attackedIp = result.workingMemory.targetIp;
+        state.nodes.forEach((n) => {
+          if (n.ip === state.attackedIp) n.status = 'ALERTA';
+        });
       }
       if (result.primaryRule && result.primaryRule.severity === 'CRÍTICA') {
         state.critical += 1;
@@ -578,6 +615,13 @@
     const val = els.consoleInput.value;
     els.consoleInput.value = '';
     handleAnalyze(val);
+  });
+
+  els.consoleInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      els.consoleForm.requestSubmit();
+    }
   });
 
   document.querySelectorAll('.qs-chip').forEach((chip) => {
