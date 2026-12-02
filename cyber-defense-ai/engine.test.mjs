@@ -111,7 +111,7 @@ test('Sample log files trigger expected expert rules', () => {
 test('Conversational AI Agent answers greetings and network status queries helpfully', () => {
   const helpRes = engine.runForwardChaining('Hola, ¿qué puedes hacer?');
   assert.equal(helpRes.status, 'ASSISTANT_HELP');
-  assert.ok(helpRes.assistantMessage.includes('Cyber-Defense AI'));
+  assert.ok(helpRes.assistantMessage.includes('Agente de Defensa'));
   assert.ok(helpRes.followUps.length >= 2);
 
   const statusRes = engine.runForwardChaining('¿Cuál es el estado de la red?', null, null, {

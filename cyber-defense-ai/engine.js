@@ -406,8 +406,8 @@
         workingMemory,
         trace,
         assistantMessage:
-          `¡Hola! Soy tu agente asistente Cyber-Defense AI. Estoy aquí para ayudarte a detectar y mitigar amenazas: puedes describirme un incidente en texto libre, preguntarme por el estado de la red, o subir un archivo de log (.log, .csv, .txt). Evalúo cada caso con ${rules.length} reglas expertas (Forward Chaining) y una Red Neuronal MLP.`,
-        diagnosis: 'Agente Asistente SOC listo para ayudarte',
+          `¡Hola! Soy tu Agente de Defensa. Estoy aquí para ayudarte a detectar y mitigar amenazas: puedes describirme un incidente en texto libre, preguntarme por el estado de la red, o subir un archivo de log (.log, .csv, .txt). Evalúo cada caso con ${rules.length} reglas expertas (Forward Chaining) y una Red Neuronal MLP.`,
+        diagnosis: 'Agente de Defensa listo para ayudarte',
         recommendation:
           'Prueba hacer clic en una de las sugerencias de abajo o sube uno de los logs de ejemplo.',
         evidence: 'Módulos disponibles: Motor Experto (U2), Algoritmo Genético (U3) y Red MLP (U4).',

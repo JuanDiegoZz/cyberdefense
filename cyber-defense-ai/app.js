@@ -273,7 +273,7 @@
       ? `<div class="agent-bubble">
           <div class="agent-avatar">${ICONS.bot}</div>
           <div>
-            <div class="agent-label">Agente Asistente Cyber-Defense</div>
+            <div class="agent-label">Agente de Defensa</div>
             <div class="agent-text">${escapeHtml(result.assistantMessage)}</div>
           </div>
         </div>`
@@ -617,6 +617,14 @@
   }
 
   // EVENT LISTENERS
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('.btn, .nav-item, .preset-btn, .mini-pill, .followup-btn, .toggle-pill');
+    if (target && !target.disabled) {
+      target.classList.add('clicked-flash');
+      setTimeout(() => target.classList.remove('clicked-flash'), 220);
+    }
+  });
+
   els.sidebarNav.addEventListener('click', (e) => {
     const btn = e.target.closest('.nav-item');
     if (btn) switchView(btn.dataset.view);

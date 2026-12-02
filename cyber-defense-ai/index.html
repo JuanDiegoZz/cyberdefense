@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cyber-Defense AI | Sistema Experto SOC</title>
+  <title>Agente de Defensa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -22,45 +22,45 @@
         </div>
         <div>
           <div class="brand-row">
-            <h1 class="brand-title">Cyber-Defense AI</h1>
-            <span class="agent-live-badge"><span class="live-dot"></span>Agente Activo</span>
+            <h1 class="brand-title">Agente de Defensa</h1>
+            <span class="agent-live-badge"><span class="live-dot"></span>En línea</span>
           </div>
-          <div class="brand-sub">Sistema Experto Neuro-Simbólico · TecNM Monclova</div>
+          <div class="brand-sub">Asistente de Seguridad</div>
         </div>
       </div>
 
-      <!-- CLEAN 4-TAB NAVIGATION WITH CRISP SVG ICONS -->
+      <!-- CLEAN 4-TAB NAVIGATION WITH LARGER HIT TARGETS -->
       <nav class="top-tabs" id="sidebarNav" aria-label="Secciones principales">
         <button class="nav-item active" data-view="inference">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <span>1. Análisis en Vivo</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Análisis en Vivo</span>
         </button>
         <button class="nav-item" data-view="rules">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
-          <span>2. Reglas (U2)</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/></svg>
+          <span>Reglas</span>
           <span class="tab-count" id="navRulesBadge">6</span>
         </button>
         <button class="nav-item" data-view="hybrid">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
-          <span>3. Genético y MLP (U3+U4)</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/></svg>
+          <span>IA Híbrida</span>
         </button>
         <button class="nav-item" data-view="monitoring">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
-          <span>4. Monitoreo</span>
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>Monitoreo</span>
         </button>
       </nav>
 
       <div class="topbar-right">
-        <button class="btn btn-secondary btn-sm" id="btnAboutModal" title="Resumen rápido para la exposición">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <button class="btn btn-secondary" id="btnAboutModal" title="Resumen rápido para la exposición">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           Cómo funciona
         </button>
-        <button class="btn btn-secondary btn-sm" id="btnResetDemo" title="Reiniciar contadores y consola para una nueva prueba">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        <button class="btn btn-secondary" id="btnResetDemo" title="Reiniciar contadores y consola para una nueva prueba">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
           Reiniciar
         </button>
-        <button class="btn btn-danger btn-sm" id="btnSimulateAttack">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <button class="btn btn-danger" id="btnSimulateAttack">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Simular Ataque
         </button>
       </div>
@@ -196,7 +196,7 @@
             <div class="step-header" style="margin-bottom:0;">
               <span class="step-badge">Paso 2</span>
               <div>
-                <h2>Asistente Cyber-Defense y Diagnóstico</h2>
+                <h2>Asistente y Diagnóstico</h2>
                 <p>Te explico qué está pasando, qué regla se activó y cómo resolverlo.</p>
               </div>
             </div>
@@ -368,7 +368,7 @@
   <div class="modal-backdrop hidden" id="aboutModal">
     <div class="modal-card">
       <div class="card-head">
-        <h3>Arquitectura de Cyber-Defense AI</h3>
+        <h3>Cómo funciona Agente de Defensa</h3>
         <button class="btn btn-secondary btn-sm" id="btnCloseModal">Cerrar</button>
       </div>
       <p class="muted-text" style="margin-bottom:14px;">
